@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Docker Compose": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "serviceActions": {
+        "apigateway": "StartDebugging",
+        "dbmigrator": "StartDebugging",
+        "currencyloader": "StartDebugging",
+        "finance.api": "StartDebugging",
+        "user.api": "StartDebugging"
+      }
+    }
+  }
+}

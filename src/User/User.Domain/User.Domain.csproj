@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Database\Database.Entities\Database.Entities.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,66 @@
+services:
+  apigateway:
+    image: ${DOCKER_REGISTRY-}apigateway
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Dockerfile
+    environment:
+      ReverseProxy__Clusters__user__Destinations__user-api__Address: http://user.api:8080
+      ReverseProxy__Clusters__finance__Destinations__finance-api__Address: http://finance.api:8080
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: currency
+      POSTGRES_PASSWORD: currency
+      POSTGRES_DB: currency
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U currency -d currency"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  dbmigrator:
+    image: ${DOCKER_REGISTRY-}dbmigrator
+    build:
+      context: .
+      dockerfile: src/DbMigrator/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+  currencyloader:
+    image: ${DOCKER_REGISTRY-}currencyloader
+    build:
+      context: .
+      dockerfile: src/CurrencyLoader/Dockerfile
+    depends_on:
+      dbmigrator:
+        condition: service_completed_successfully
+
+
+  finance.api:
+    image: ${DOCKER_REGISTRY-}financeapi
+    build:
+      context: .
+      dockerfile: src/Finance/Finance.Api/Dockerfile
+    depends_on:
+      dbmigrator:
+        condition: service_completed_successfully
+
+
+  user.api:
+    image: ${DOCKER_REGISTRY-}userapi
+    build:
+      context: .
+      dockerfile: src/User/User.Api/Dockerfile
+    depends_on:
+      dbmigrator:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:
+
